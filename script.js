@@ -6,14 +6,14 @@ let movies = [
 {
     id: 1,
     name: "Avengers Doomsday",
-    price: 200,
+    price: 500,
     image: "Avengers_doomsday.jpeg",
     bookedSeats: [2, 5, 8, 15]
 },
 {
     id: 2,
     name: "Spider-Man Brand New Day",
-    price: 250,
+    price: 450,
     image: "Spider-man brand new day.jpeg",
     bookedSeats: [1, 3, 7, 20]
 },
@@ -27,14 +27,14 @@ let movies = [
 {
     id: 4,
     name: "Ramayan",
-    price: 220,
+    price: 320,
     image: "Ramayan.jpg",
     bookedSeats: [6, 9, 11, 22]
 },
 {
     id: 5,
     name: "Alpha",
-    price: 180,
+    price: 280,
     image: "Alpha.jpeg",
     bookedSeats: [13, 14, 17, 25]
 }

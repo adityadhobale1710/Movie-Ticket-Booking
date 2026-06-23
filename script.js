@@ -2,65 +2,100 @@
 // MOVIE DATA
 // ==========================
 
-let movies = [
+const movies = [
 {
-    id: 1,
-    name: "Avengers Doomsday",
-    price: 500,
-    image: "Avengers_doomsday.jpeg",
-    bookedSeats: [2, 5, 8, 15]
+id:1,
+name:"Avengers Doomsday",
+price:500,
+rating:"⭐ 9.2",
+duration:"2h 45m",
+genre:"Action, Sci-Fi",
+description:"The Avengers reunite to face Doctor Doom in a multiverse war.",
+image:"Avengers_doomsday.jpeg",
+showTimes:["10:00 AM","2:00 PM","7:00 PM"],
+bookedSeats:[2,5,8,15]
 },
 {
-    id: 2,
-    name: "Spider-Man Brand New Day",
-    price: 450,
-    image: "Spider-man brand new day.jpeg",
-    bookedSeats: [1, 3, 7, 20]
+id:2,
+name:"Spider-Man Brand New Day",
+price:450,
+rating:"⭐ 8.8",
+duration:"2h 20m",
+genre:"Action, Adventure",
+description:"Peter Parker begins a new chapter while facing dangerous enemies.",
+image:"Spider-man brand new day.jpeg",
+showTimes:["11:00 AM","4:00 PM","8:30 PM"],
+bookedSeats:[1,3,7,20]
 },
 {
-    id: 3,
-    name: "Toxic",
-    price: 300,
-    image: "Toxic.jpg",
-    bookedSeats: [4, 10, 12, 18]
+id:3,
+name:"Ramayan",
+price:350,
+rating:"⭐ 9.5",
+duration:"3h",
+genre:"Mythology",
+description:"Epic retelling of Lord Rama's journey and battle against Ravana.",
+image:"Ramayan.jpg",
+showTimes:["9:00 AM","1:00 PM","6:00 PM"],
+bookedSeats:[6,9,11,22]
 },
 {
-    id: 4,
-    name: "Ramayan",
-    price: 320,
-    image: "Ramayan.jpg",
-    bookedSeats: [6, 9, 11, 22]
-},
-{
-    id: 5,
-    name: "Alpha",
-    price: 280,
-    image: "Alpha.jpeg",
-    bookedSeats: [13, 14, 17, 25]
+id:4,
+name:"Toxic",
+price:300,
+rating:"⭐ 8.5",
+duration:"2h 15m",
+genre:"Action",
+description:"A stylish gangster action drama.",
+image:"Toxic.jpg",
+showTimes:["12:00 PM","5:00 PM","9:00 PM"],
+bookedSeats:[4,10,12,18]
 }
 ];
 
+// ==========================
+// VARIABLES
+// ==========================
+
 let selectedMovie = null;
 let selectedSeats = [];
+let selectedShowTime = "";
 
 // ==========================
 // PAGE LOAD
 // ==========================
 
-window.onload = function () {
-    displayMovies();
-    createSeats();
-    showBookings();
+window.onload = function(){
+
+displayMovies();
+createSeats();
+
+document.getElementById(
+"seatSection"
+).style.display = "none";
+
+showMessage(
+"🎬 Welcome to Movie Booking System"
+);
+
 };
 
 // ==========================
 // MESSAGE BOX
 // ==========================
 
-function showMessage(message) {
+function showMessage(message){
 
-    document.getElementById("messageBox").innerHTML =
-    message;
+const box =
+document.getElementById("messageBox");
+
+box.innerHTML = message;
+
+box.classList.add("show");
+
+setTimeout(()=>{
+box.classList.remove("show");
+},3000);
 
 }
 
@@ -68,389 +103,604 @@ function showMessage(message) {
 // DISPLAY MOVIES
 // ==========================
 
-function displayMovies(movieList = movies) {
+function displayMovies(movieList = movies){
 
-    let movieDiv =
-    document.getElementById("movies");
+const movieDiv =
+document.getElementById("movies");
 
-    movieDiv.innerHTML = "";
+movieDiv.innerHTML = "";
 
-    movieList.forEach(function(movie){
+movieList.forEach(movie=>{
 
-        movieDiv.innerHTML += `
-        <div class="movie-card">
+movieDiv.innerHTML += `
 
-            <img src="${movie.image}" alt="${movie.name}">
+<div class="movie-card">
 
-            <h3>${movie.name}</h3>
+<img src="${movie.image}" alt="${movie.name}">
 
-            <p>Ticket Price: ₹${movie.price}</p>
+<h3>${movie.name}</h3>
 
-            <button onclick="selectMovie(${movie.id})">
-                Select Movie
-            </button>
+<p>${movie.rating}</p>
 
-        </div>
-        `;
-    });
+<p>${movie.duration}</p>
+
+<div style="padding:10px">
+
+<button onclick="selectMovieDirect(${movie.id})">
+🎟 Book Now
+</button>
+
+<button onclick="showMovieDetails(${movie.id})">
+ℹ Details
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
 }
 
 // ==========================
 // SEARCH MOVIE
 // ==========================
 
-function searchMovie() {
+function searchMovie(){
 
-    let text =
-    document.getElementById("search")
-    .value
-    .toLowerCase();
+const text =
+document.getElementById("search")
+.value
+.toLowerCase();
 
-    let filteredMovies =
-    movies.filter(function(movie){
+const filteredMovies =
+movies.filter(movie=>
+movie.name.toLowerCase()
+.includes(text)
+);
 
-        return movie.name
-        .toLowerCase()
-        .includes(text);
+displayMovies(filteredMovies);
 
-    });
-
-    displayMovies(filteredMovies);
 }
 
 // ==========================
-// SELECT MOVIE
+// BOOK NOW
 // ==========================
 
-function selectMovie(id) {
+function selectMovieDirect(id){
 
-    selectedMovie =
-    movies.find(function(movie){
+selectedMovie =
+movies.find(movie=>movie.id===id);
 
-        return movie.id === id;
+selectedShowTime =
+selectedMovie.showTimes[0];
 
-    });
+selectedSeats = [];
 
-    selectedSeats = [];
+document.getElementById(
+"seatSection"
+).style.display = "block";
 
-    document.getElementById("movieName")
-    .innerHTML =
-    "Movie: " + selectedMovie.name;
+document.getElementById(
+"movieName"
+).innerHTML =
+"Movie: " +
+selectedMovie.name;
 
-    createSeats();
+document.getElementById(
+"showTime"
+).innerHTML =
+"Time: " +
+selectedShowTime;
 
-    calculateTotal();
+createSeats();
+calculateTotal();
 
-    showMessage(
-        "🎬 " +
-        selectedMovie.name +
-        " Selected"
-    );
+document.getElementById(
+"seatSection"
+).scrollIntoView({
+behavior:"smooth"
+});
+
+showMessage(
+"🎬 " +
+selectedMovie.name +
+" Selected"
+);
+
+}
+
+// ==========================
+// MOVIE DETAILS MODAL
+// ==========================
+
+function showMovieDetails(id){
+
+const movie =
+movies.find(
+m=>m.id===id
+);
+
+let html = `
+<div class="movie-info">
+
+<img src="${movie.image}" alt="${movie.name}">
+
+<div class="movie-details">
+
+<h2>${movie.name}</h2>
+
+<p>${movie.rating}</p>
+
+<p>⏱ ${movie.duration}</p>
+
+<p>🎭 ${movie.genre}</p>
+
+<p>${movie.description}</p>
+
+<h3>Select Show Time</h3>
+`;
+
+movie.showTimes.forEach(time=>{
+
+html += `
+<button
+class="time-btn"
+onclick="selectMovieTime(${movie.id},'${time}')">
+
+${time}
+
+</button>
+`;
+
+});
+
+html += `
+</div>
+</div>
+`;
+
+document.getElementById(
+"movieDetails"
+).innerHTML = html;
+
+document.getElementById(
+"movieModal"
+).style.display = "flex";
+
+}
+
+// ==========================
+// CLOSE MODAL
+// ==========================
+
+function closeModal(){
+
+document.getElementById(
+"movieModal"
+).style.display = "none";
+
+}
+
+// ==========================
+// SELECT SHOW TIME
+// ==========================
+
+function selectMovieTime(id,time){
+
+selectedMovie =
+movies.find(
+movie=>movie.id===id
+);
+
+selectedShowTime = time;
+
+selectedSeats = [];
+
+document.getElementById(
+"seatSection"
+).style.display = "block";
+
+document.getElementById(
+"movieName"
+).innerHTML =
+"Movie: " +
+selectedMovie.name;
+
+document.getElementById(
+"showTime"
+).innerHTML =
+"Time: " +
+selectedShowTime;
+
+createSeats();
+calculateTotal();
+
+closeModal();
+
+document.getElementById(
+"seatSection"
+).scrollIntoView({
+behavior:"smooth"
+});
+
+showMessage(
+"🎬 " +
+selectedMovie.name +
+" Selected"
+);
+
 }
 
 // ==========================
 // CREATE SEATS
 // ==========================
 
-function createSeats() {
+function createSeats(){
 
-    let seatDiv =
-    document.getElementById("seats");
+const seatDiv =
+document.getElementById("seats");
 
-    seatDiv.innerHTML = "";
+seatDiv.innerHTML = "";
 
-    let bookedSeats = [];
+let bookedSeats = [];
 
-    if(selectedMovie){
-        bookedSeats =
-        selectedMovie.bookedSeats;
-    }
+if(selectedMovie){
+bookedSeats =
+selectedMovie.bookedSeats;
+}
 
-    for(let i=1;i<=40;i++){
+for(let i=1;i<=40;i++){
 
-        let className = "seat";
+let seatClass = "seat";
 
-        if(bookedSeats.includes(i)){
-            className += " booked-seat";
-        }
+let clickAction =
+`selectSeat(${i},this)`;
 
-        seatDiv.innerHTML += `
-        <div
-            class="${className}"
-            onclick="selectSeat(${i}, this)">
-            ${i}
-        </div>
-        `;
-    }
+if(bookedSeats.includes(i)){
+
+seatClass +=
+" booked-seat";
+
+clickAction = "";
+
+}
+
+seatDiv.innerHTML += `
+<div
+class="${seatClass}"
+onclick="${clickAction}">
+${i}
+</div>
+`;
+
+}
+
 }
 
 // ==========================
 // SELECT SEAT
 // ==========================
 
-function selectSeat(seatNumber, element) {
+function selectSeat(
+seatNumber,
+element
+){
 
-    if(
-        element.classList.contains(
-            "booked-seat"
-        )
-    ){
-        return;
-    }
+if(!selectedMovie){
 
-    if(
-        selectedSeats.includes(
-            seatNumber
-        )
-    ){
+showMessage(
+"⚠ Please Select Movie First"
+);
 
-        selectedSeats =
-        selectedSeats.filter(function(seat){
+return;
+}
 
-            return seat !== seatNumber;
+if(
+selectedSeats.includes(
+seatNumber
+)
+){
 
-        });
+selectedSeats =
+selectedSeats.filter(
+seat=>seat!==seatNumber
+);
 
-        element.classList.remove(
-            "selected-seat"
-        );
+element.classList.remove(
+"selected-seat"
+);
 
-    }
-    else{
+}
+else{
 
-        selectedSeats.push(
-            seatNumber
-        );
+selectedSeats.push(
+seatNumber
+);
 
-        element.classList.add(
-            "selected-seat"
-        );
-    }
+element.classList.add(
+"selected-seat"
+);
 
-    calculateTotal();
+}
+
+calculateTotal();
+
 }
 
 // ==========================
 // CALCULATE TOTAL
 // ==========================
 
-function calculateTotal() {
+function calculateTotal(){
 
-    if(selectedMovie === null){
+if(!selectedMovie){
 
-        document.getElementById("seatCount")
-        .innerHTML = "Seats: 0";
+document.getElementById(
+"seatCount"
+).innerHTML =
+"Seats: 0";
 
-        document.getElementById("total")
-        .innerHTML = "Total: ₹0";
+document.getElementById(
+"total"
+).innerHTML =
+"Total: ₹0";
 
-        return;
-    }
-
-    let total =
-    selectedSeats.length *
-    selectedMovie.price;
-
-    document.getElementById("seatCount")
-    .innerHTML =
-    "Seats: " +
-    selectedSeats.length;
-
-    document.getElementById("total")
-    .innerHTML =
-    "Total: ₹" + total;
+return;
 }
 
-// ==========================
-// CLEAR SELECTION
-// ==========================
+const total =
+selectedSeats.length *
+selectedMovie.price;
 
-function clearSelection() {
+document.getElementById(
+"seatCount"
+).innerHTML =
+"Seats: " +
+selectedSeats.length +
+(
+selectedSeats.length
+? " (" +
+selectedSeats.join(", ") +
+")"
+: ""
+);
 
-    selectedSeats = [];
+document.getElementById(
+"total"
+).innerHTML =
+"Total: ₹" +
+total;
 
-    document
-    .querySelectorAll(".seat")
-    .forEach(function(seat){
-
-        seat.classList.remove(
-            "selected-seat"
-        );
-
-    });
-
-    calculateTotal();
-
-    showMessage(
-        "❌ Seat Selection Cleared"
-    );
-}
-
-// ==========================
-// SAVE BOOKING
-// ==========================
-
-function saveBooking() {
-
-    return new Promise(function(resolve){
-
-        setTimeout(function(){
-
-            let bookings =
-            JSON.parse(
-                localStorage.getItem(
-                    "bookings"
-                )
-            ) || [];
-
-            bookings.push({
-
-                movie:
-                selectedMovie.name,
-
-                seats:
-                [...selectedSeats],
-
-                total:
-                selectedSeats.length *
-                selectedMovie.price,
-
-                date:
-                new Date()
-                .toLocaleString()
-
-            });
-
-            localStorage.setItem(
-                "bookings",
-                JSON.stringify(bookings)
-            );
-
-            resolve();
-
-        },1500);
-
-    });
 }
 
 // ==========================
 // BOOK TICKET
 // ==========================
 
-async function bookTicket() {
+function bookTicket(){
 
-    if(
-        selectedMovie === null ||
-        selectedSeats.length === 0
-    ){
+if(
+!selectedMovie ||
+selectedSeats.length===0
+){
 
-        showMessage(
-            "⚠ Please Select Movie and Seats"
-        );
+showMessage(
+"⚠ Select Movie & Seats"
+);
 
-        return;
-    }
+return;
+}
 
-    document.getElementById("total")
-    .innerHTML =
-    "Booking...";
+const booking = {
 
-    await saveBooking();
+id:"BK" +
+Math.floor(
+Math.random()*100000
+),
 
-    selectedMovie.bookedSeats.push(
-        ...selectedSeats
-    );
+movie:selectedMovie.name,
 
-    createSeats();
+time:selectedShowTime,
 
-    showBookings();
+seats:[...selectedSeats],
 
-    showMessage(
-        "✅ Ticket Booked Successfully!"
-    );
+total:
+selectedSeats.length *
+selectedMovie.price,
 
-    clearSelection();
+date:
+new Date()
+.toLocaleString()
+
+};
+
+const bookings =
+JSON.parse(
+localStorage.getItem(
+"bookings"
+)
+) || [];
+
+bookings.push(
+booking
+);
+
+localStorage.setItem(
+"bookings",
+JSON.stringify(bookings)
+);
+
+selectedMovie.bookedSeats.push(
+...selectedSeats
+);
+
+showMessage(
+"✅ Ticket Booked Successfully"
+);
+
+createSeats();
+
+selectedSeats = [];
+selectedMovie = null;
+selectedShowTime = "";
+
+document.getElementById(
+"movieName"
+).innerHTML =
+"Movie: Not Selected";
+
+document.getElementById(
+"showTime"
+).innerHTML =
+"Time: Not Selected";
+
+document.getElementById(
+"seatSection"
+).style.display = "none";
+
+calculateTotal();
+
 }
 
 // ==========================
-// SHOW BOOKINGS
+// CLEAR SELECTION
 // ==========================
 
-function showBookings() {
+function clearSelection(){
 
-    let bookingDiv =
-    document.getElementById(
-        "bookingList"
-    );
+selectedSeats = [];
 
-    let bookings =
-    JSON.parse(
-        localStorage.getItem(
-            "bookings"
-        )
-    ) || [];
+document
+.querySelectorAll(".seat")
+.forEach(seat=>{
 
-    bookingDiv.innerHTML = "";
+seat.classList.remove(
+"selected-seat"
+);
 
-    bookings.forEach(function(booking){
+});
 
-        bookingDiv.innerHTML += `
-        <div class="booking-card">
+calculateTotal();
 
-            <h3>${booking.movie}</h3>
+showMessage(
+"❌ Selection Cleared"
+);
 
-            <p>
-                Seats:
-                ${booking.seats.join(", ")}
-            </p>
-
-            <p>
-                Total:
-                ₹${booking.total}
-            </p>
-
-            <p>
-                Date:
-                ${booking.date}
-            </p>
-
-        </div>
-        `;
-    });
 }
 
 // ==========================
 // TOTAL BOOKINGS
 // ==========================
 
-function showTotalBookings() {
+function showTotalBookings(){
 
-    let bookings =
-    JSON.parse(
-        localStorage.getItem(
-            "bookings"
-        )
-    ) || [];
+const bookings =
+JSON.parse(
+localStorage.getItem(
+"bookings"
+)
+) || [];
 
-    showMessage(
-        "📊 Total Bookings: " +
-        bookings.length
-    );
+showMessage(
+"📊 Total Bookings: " +
+bookings.length
+);
+
 }
 
 // ==========================
-// CLEAR HISTORY
+// DOWNLOAD TICKET
 // ==========================
 
-function clearBookings() {
+function downloadTicket(){
 
-    localStorage.removeItem(
-        "bookings"
-    );
+const bookings =
+JSON.parse(
+localStorage.getItem(
+"bookings"
+)
+) || [];
 
-    showBookings();
+if(bookings.length===0){
 
-    showMessage(
-        "🗑 Booking History Cleared"
-    );
+showMessage(
+"⚠ No bookings found"
+);
+
+return;
 }
+
+const latest =
+bookings[bookings.length-1];
+
+const ticket = `
+Booking ID : ${latest.id}
+Movie      : ${latest.movie}
+Time       : ${latest.time}
+Seats      : ${latest.seats.join(", ")}
+Total      : ₹${latest.total}
+Date       : ${latest.date}
+`;
+
+const blob =
+new Blob([ticket],
+{type:"text/plain"});
+
+const a =
+document.createElement("a");
+
+a.href =
+URL.createObjectURL(blob);
+
+a.download =
+"Movie_Ticket.txt";
+
+a.click();
+
+showMessage(
+"📥 Ticket Downloaded"
+);
+
+}
+
+// ==========================
+// HISTORY PAGE
+// ==========================
+
+function goToHistory(){
+
+window.location.href =
+"history.html";
+
+}
+
+// ==========================
+// MODAL EVENTS
+// ==========================
+
+window.onclick = function(event){
+
+const modal =
+document.getElementById(
+"movieModal"
+);
+
+if(event.target === modal){
+closeModal();
+}
+
+};
+
+document.addEventListener(
+"keydown",
+function(e){
+
+if(e.key==="Escape"){
+closeModal();
+}
+
+}
+);
